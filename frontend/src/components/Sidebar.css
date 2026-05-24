@@ -1,0 +1,142 @@
+/* =========================================
+   TEMA: PRISTINE WHITE (Terang, Bersih & Minimalis)
+   ========================================= */
+.sidebar {
+  width: 260px;
+  height: 100vh;
+  background-color: #ffffff; 
+  color: #334155; 
+  display: flex;
+  flex-direction: column;
+  position: fixed; 
+  top: 0;
+  left: 0;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.03); 
+  border-right: 1px solid #e2e8f0; 
+  z-index: 1000; 
+  
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =========================================
+   TOMBOL TOGGLE COLLAPSE (DI TENGAH)
+   ========================================= */
+.sidebar-toggle-btn {
+  position: absolute;
+  top: 50%; 
+  transform: translateY(-50%); 
+  right: -14px; 
+  width: 28px;
+  height: 28px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: #64748b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+  transition: all 0.2s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background-color: #f8fafc;
+  color: #377AF6; 
+}
+
+/* Memutar ikon panah */
+.toggle-icon {
+  transition: transform 0.3s ease;
+}
+.sidebar.collapsed .toggle-icon {
+  transform: rotate(180deg); 
+}
+
+
+/* =========================================
+   KONDISI SIDEBAR SAAT NORMAL
+   ========================================= */
+.sidebar-brand {
+  padding: 30px 25px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #f1f5f9; 
+  /* KUNCI PERBAIKAN: min-width: 260px dihapus agar bisa menyusut! */
+  overflow: hidden; 
+  white-space: nowrap; /* Mencegah teks turun ke bawah saat proses menyusut */
+}
+
+.brand-icon {
+  background: linear-gradient(135deg, #377AF6, #1d4ed8);
+  min-width: 40px; 
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  box-shadow: 0 4px 10px rgba(55, 122, 246, 0.25);
+}
+
+.brand-text h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #0f172a; }
+.brand-text p { margin: 2px 0 0 0; font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+.sidebar-menu { 
+  padding: 25px 15px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px; 
+  overflow-x: hidden; 
+  /* Memberikan fleksibilitas agar tombol logout bisa berada di bawah */
+  flex-grow: 1;
+}
+
+.menu-label {
+  font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 5px; padding-left: 10px; letter-spacing: 1px;
+  white-space: nowrap; 
+}
+
+.menu-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 8px;
+  color: #475569; text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.menu-item:hover { background-color: #f8fafc; color: #0f172a; }
+.menu-item.active { background-color: #eff6ff; color: #377AF6; font-weight: 700; }
+.menu-icon { font-size: 18px; display: flex; align-items: center; justify-content: center; min-width: 20px; }
+
+
+/* =========================================
+   KONDISI SIDEBAR SAAT DILIPAT (COLLAPSED)
+   ========================================= */
+.sidebar.collapsed {
+  width: 88px; 
+}
+
+/* KUNCI PERBAIKAN: Sembunyikan semua teks (termasuk teks InTrackSystem) */
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .menu-label,
+.sidebar.collapsed .menu-text {
+  display: none; 
+}
+
+/* KUNCI PERBAIKAN: Pusatkan ikon logo tanpa sisa jarak margin/gap */
+.sidebar.collapsed .sidebar-brand {
+  padding: 30px 0;
+  justify-content: center;
+  gap: 0; /* Menghilangkan jarak antara logo dan teks yang sudah disembunyikan */
+}
+
+/* Pusatkan ikon menu */
+.sidebar.collapsed .menu-item {
+  padding: 12px 0;
+  justify-content: center;
+}
+
+.sidebar.collapsed .menu-icon {
+  margin: 0; 
+}

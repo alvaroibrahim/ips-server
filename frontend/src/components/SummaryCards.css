@@ -1,0 +1,107 @@
+/* Container Utama Grid: Pastikan 3 Kolom (1 Baris = 3 Kartu) */
+.summary-cards-container.neumorphism {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* KUNCI: Memaksa tata letak 3 kolom agar menjadi 2x3 */
+  gap: 25px; /* Jarak proporsional antar kartu */
+  margin-bottom: 35px;
+  padding: 15px; 
+  width: 100%; /* Memastikan grid merentang penuh menempati lebar layar dashboard */
+  box-sizing: border-box;
+}
+
+/* --- KUNCI NEUMORPHISM --- */
+.summary-card.neu-outset {
+  background-color: #f4f7fe; 
+  border-radius: 20px; 
+  padding: 25px;
+  border: none; 
+  
+  /* Bayangan ganda: Gelap di kanan bawah, Terang di kiri atas */
+  box-shadow: 
+    8px 8px 16px #dce1f0, 
+    -8px -8px 16px #ffffff;
+    
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Efek saat kartu disentuh: Tombol "ditekan" ke dalam layar */
+.summary-card.neu-outset:hover {
+  box-shadow: 
+    inset 6px 6px 12px #dce1f0, 
+    inset -6px -6px 12px #ffffff;
+  transform: scale(0.98); /* Menyusut sedikit untuk ilusi ditekan */
+}
+
+/* Layout isi kartu */
+.neumorphism .card-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.neumorphism .card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Teks Judul */
+.neumorphism .card-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8292a6; /* Abu-abu pudar elegan */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Teks Angka */
+.neumorphism .card-value {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  color: #2d3748; /* Abu-abu tua agar kontras */
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+/* Kotak Ikon yang "Tenggelam" (Inset) */
+.neumorphism .card-icon-box.neu-inset {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%; /* Bulat penuh */
+  background-color: #f4f7fe; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0; /* Mencegah ikon mengecil jika layar disempitkan */
+  
+  /* Bayangan ke dalam untuk ilusi cekungan/lubang */
+  box-shadow: 
+    inset 5px 5px 10px #dce1f0, 
+    inset -5px -5px 10px #ffffff;
+}
+
+/* Warna Ikon SVG yang elegan */
+.icon-blue { color: #3b82f6; }
+.icon-green { color: #10b981; }
+.icon-red { color: #ef4444; }
+
+/* --- Responsivitas Lanjutan (Opsional tapi penting) --- */
+/* Jika suatu saat layar diperkecil (misal dibuka di laptop kecil), 
+   kita ubah proporsinya agar tetap rapi */
+@media (max-width: 1200px) {
+  .neumorphism .card-value { font-size: 28px; }
+  .neumorphism .card-title { font-size: 11px; }
+  .neumorphism .card-icon-box.neu-inset { width: 50px; height: 50px; }
+}
+
+/* Jika layar sangat kecil (tablet), pecah menjadi 2 kolom */
+@media (max-width: 900px) {
+  .summary-cards-container.neumorphism {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

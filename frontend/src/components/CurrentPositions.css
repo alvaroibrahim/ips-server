@@ -1,0 +1,211 @@
+/* =========================================
+   1. KOTAK LUAR TIMBUL (NEUMORPHIC OUTSET)
+   ========================================= */
+.positions-container.neu-outset-container {
+  background-color: #f4f7fe;
+  border-radius: 20px;
+  padding: 25px;
+  /* Bayangan timbul yang persis sama dengan kotak peta */
+  box-shadow: 8px 8px 16px #dce1f0, -8px -8px 16px #ffffff;
+  height: auto;
+  min-height: 480px; /* Minimal tinggi agar sejajar dengan peta */
+  max-height: 650px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================
+   2. HEADER MINIMALIS
+   ========================================= */
+.positions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-title-group h3 {
+  margin: 0;
+  color: #2d3748;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 800;
+}
+
+.live-pulse-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background-color: #3b82f6;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+  animation: pulse-dot 1.5s infinite alternate;
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.2); opacity: 1; }
+}
+
+.tag-count-badge {
+  background-color: #eff6ff;
+  color: #3b82f6;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  box-shadow: inset 2px 2px 4px #dce1f0, inset -2px -2px 4px #ffffff;
+}
+
+/* =========================================
+   3. JALUR DAFTAR TENGGELAM (INSET TRACK)
+   ========================================= */
+.positions-list.neu-inset-track {
+  flex: 1;
+  background-color: #eef2fa;
+  border-radius: 16px;
+  padding: 15px;
+  /* Bayangan ke dalam (cekung) */
+  box-shadow: inset 6px 6px 12px #dce1f0, inset -6px -6px 12px #ffffff;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* Jarak antar plat data */
+}
+
+/* Kustomisasi Scrollbar agar elegan */
+.positions-list::-webkit-scrollbar { width: 6px; }
+.positions-list::-webkit-scrollbar-track { background: transparent; }
+.positions-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+.positions-list::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* =========================================
+   4. PLAT DATA TIMBUL (NEUMORPHIC PLATES)
+   ========================================= */
+.tag-card.neu-plate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f4f7fe;
+  padding: 15px 18px;
+  border-radius: 12px;
+  /* Plat menonjol sedikit keluar dari jalur yang cekung */
+  box-shadow: 4px 4px 8px #dce1f0, -4px -4px 8px #ffffff;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.tag-card.neu-plate:hover {
+  transform: scale(0.98);
+  /* Saat disentuh, platnya tertekan ke dalam */
+  box-shadow: inset 4px 4px 8px #dce1f0, inset -4px -4px 8px #ffffff;
+}
+
+.tag-info { 
+  display: flex; 
+  flex-direction: column; 
+}
+
+.tag-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.tag-name { 
+  font-weight: 800; 
+  color: #1e293b; 
+  font-size: 14px; 
+}
+
+.equipment-badge-small {
+  background: #eef2fa;
+  color: #3b82f6;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  /* Tekstur cekung kecil */
+  box-shadow: inset 2px 2px 4px #dce1f0, inset -2px -2px 4px #ffffff;
+}
+
+.tag-mac { 
+  font-size: 11px; 
+  color: #64748b; 
+  font-family: 'Courier New', Courier, monospace; 
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.status-duration-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tag-status { 
+  font-size: 11px; 
+  color: #10b981; 
+  font-weight: 700; 
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background-color: #10b981;
+  border-radius: 50%;
+}
+
+.dwell-time-text {
+  font-size: 11px;
+  color: #475569;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  background: #eef2fa;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Lencana Lokasi */
+.tag-location {
+  display: flex;
+  align-items: center;
+}
+
+.location-badge {
+  display: flex;
+  align-items: center;
+  background-color: #f4f7fe;
+  color: #3b82f6;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 3px 3px 6px #dce1f0, -3px -3px 6px #ffffff;
+}
+
+/* Keadaan Kosong (No Data) */
+.no-data-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+}

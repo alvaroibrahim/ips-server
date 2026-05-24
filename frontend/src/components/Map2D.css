@@ -1,0 +1,282 @@
+/* =========================================
+   CONTAINER UTAMA & NEUMORPHIC RADAR SCREEN
+   ========================================= */
+
+.map-view-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+/* KUNCI: Layar Cekung ke dalam (Inset) dengan Grid Tipis */
+.map-container {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  
+  background-color: #eef2fa;
+  /* Grid kordinat tipis khas layar radar namun berwarna terang */
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  background-position: center center;
+  
+  border-radius: 16px;
+  border: none;
+  
+  /* Bayangan ke dalam menciptakan ilusi lubang/layar tertanam */
+  box-shadow:
+    inset 6px 6px 12px #dce1f0,
+    inset -6px -6px 12px #ffffff;
+    
+  overflow: hidden;
+  line-height: 0;  
+  padding: 10px;
+}
+
+/* --- ANIMASI SAPUAN RADAR TERANG (THE RADAR SWEEP) --- */
+.map-container::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 200%; height: 200%;
+  /* Gradasi radar berwarna biru muda transparan yang lembut */
+  background: conic-gradient(from 0deg, transparent 70%, rgba(59, 130, 246, 0.15) 100%);
+  transform-origin: center;
+  animation: radarSweep 4s linear infinite;
+  pointer-events: none; /* Klik tidak terhalang */
+  z-index: 1; /* Di atas gambar denah, di bawah titik marker */
+}
+
+@keyframes radarSweep {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Mode Seleksi */
+.map-container.selection-mode-active {
+  box-shadow: inset 4px 4px 10px rgba(59, 130, 246, 0.2), 0 0 0 2px #3b82f6;
+  background-color: #f8fafc;
+}
+
+.map-container img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 8px;
+  mix-blend-mode: multiply; /* Menyatukan background putih peta dengan warna layar */
+  position: relative;
+  z-index: 0;
+  
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* =========================================
+   NODE & MARKER (LAMPU LED 3D)
+   ========================================= */
+
+.room-node-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  z-index: 10;
+}
+
+/* Titik Default: Merah Terang 3D (Lampu LED Fisik) */
+.gateway-marker-red {
+  width: 22px;
+  height: 22px;
+  background-color: #ef4444;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  
+  /* Efek 3D Kelereng/Lampu LED yang menonjol keluar dari layar cekung */
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.15),
+              inset -2px -2px 5px rgba(0,0,0,0.2),
+              inset 2px 2px 5px rgba(255,255,255,0.6);
+              
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+}
+
+/* Saat ada aktivitas terdeteksi: Menyala Hijau 3D */
+.gateway-marker-red.active {
+  background-color: #10b981;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.15),
+              inset -2px -2px 5px rgba(0,255,0,0.2),
+              inset 2px 2px 5px rgba(255,255,255,0.8);
+  transform: scale(1.15);
+}
+
+.gateway-pulse-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #10b981;
+  animation: pulse-ring-expand 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-ring-expand {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+}
+
+/* Lencana Jumlah Tag yang Menempel */
+.tag-superscript {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: #1e293b;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+/* Label Ruangan Menggantung (Gaya Neumorphic Mini) */
+.room-label-fixed {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  
+  background-color: #f4f7fe;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: none;
+  box-shadow: 3px 3px 6px #dce1f0, -3px -3px 6px #ffffff;
+  
+  pointer-events: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* =========================================
+   UI TAMBAHAN (BANNER, MODAL & FORM) - NEUMORPHIC
+   ========================================= */
+
+.selection-banner-instruction {
+  background-color: #eff6ff;
+  color: #1e40af;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px dashed #93c5fd;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 900px;
+}
+
+.cancel-text-btn { background: white; color: #ef4444; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px; }
+
+/* Modal Neumorphic */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+
+.modal-content-map {
+  background: #f4f7fe; padding: 0; border-radius: 20px; width: 350px;
+  box-shadow: 10px 10px 30px rgba(0,0,0,0.1), -10px -10px 30px rgba(255,255,255,0.8);
+  overflow: hidden; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.modal-header-map { padding: 25px 20px 20px; text-align: center; }
+.modal-header-map h3 { margin: 0; font-size: 18px; color: #1e293b; }
+.modal-subtitle { margin: 5px 0 0 0; font-size: 12px; color: #64748b; }
+
+.tag-list-container { padding: 0 20px 20px; max-height: 300px; overflow-y: auto; }
+
+.tag-item-card {
+  display: flex; align-items: center; gap: 15px; padding: 15px; background: #f4f7fe; margin-bottom: 12px; border-radius: 12px;
+  box-shadow: inset 3px 3px 6px #dce1f0, inset -3px -3px 6px #ffffff;
+}
+
+.tag-item-icon { font-size: 20px; background: white; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px; box-shadow: 2px 2px 5px rgba(0,0,0,0.05); }
+.tag-item-details { display: flex; flex-direction: column; }
+.equipment-name-text { font-weight: 700; color: #334155; font-size: 13px; }
+.mac-address-subtext { font-size: 11px; color: #94a3b8; font-family: monospace; font-weight: 600; }
+
+.empty-tag-state { text-align: center; padding: 30px 10px; color: #94a3b8; font-size: 13px; }
+
+.btn-close-modal {
+  width: calc(100% - 40px); margin: 0 20px 20px 20px; padding: 14px;
+  background: #f4f7fe; border: none; border-radius: 12px; color: #475569; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  box-shadow: 4px 4px 8px #dce1f0, -4px -4px 8px #ffffff;
+}
+.btn-close-modal:hover { box-shadow: inset 4px 4px 8px #dce1f0, inset -4px -4px 8px #ffffff; color: #1e293b; }
+
+/* UI Tambah Ruangan Melayang */
+.floating-form-card {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: #f4f7fe; padding: 25px; border-radius: 20px;
+  box-shadow: 10px 10px 30px rgba(0,0,0,0.1), -10px -10px 30px rgba(255,255,255,0.8); z-index: 2000; width: 350px;
+}
+.floating-form-card h3 { color: #1e293b; margin-top: 0; font-size: 16px; margin-bottom: 15px; }
+.coord-info { font-size: 12px; color: #64748b; margin-bottom: 15px; background: #eef2fa; padding: 10px; border-radius: 8px; font-family: monospace; }
+.floating-form-card input, .floating-form-card select {
+  width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: none; background: #f4f7fe; box-shadow: inset 3px 3px 6px #dce1f0, inset -3px -3px 6px #ffffff; color: #334155; font-family: inherit; outline: none;
+}
+.floating-form-card input:focus, .floating-form-card select:focus { box-shadow: inset 4px 4px 8px #dce1f0, inset -4px -4px 8px #ffffff, 0 0 0 2px rgba(59,130,246,0.3); }
+.form-buttons { display: flex; gap: 15px; }
+.btn-save-room { flex: 2; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; box-shadow: 0 4px 10px rgba(59,130,246,0.3); transition: 0.2s; }
+.btn-save-room:active { transform: scale(0.96); }
+.btn-retry { flex: 1; padding: 12px; background: #f4f7fe; color: #64748b; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; box-shadow: 3px 3px 6px #dce1f0, -3px -3px 6px #ffffff; transition: 0.2s; }
+.btn-retry:active { box-shadow: inset 3px 3px 6px #dce1f0, inset -3px -3px 6px #ffffff; }
+
+/* =========================================
+   [BARU] CSS UNTUK INDIKATOR JARAK DI MODAL
+   ========================================= */
+
+.distance-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #475569;
+  margin-top: 8px;
+  background-color: #eef2fa;
+  padding: 4px 8px;
+  border-radius: 6px;
+  width: max-content;
+  border: 1px solid #dce1f0;
+  box-shadow: inset 2px 2px 4px #ffffff, inset -2px -2px 4px #dce1f0;
+}
+
+.distance-indicator .dist-icon {
+  font-size: 12px;
+}
+
+.distance-indicator .dist-value {
+  color: #3b82f6;
+  font-weight: 800;
+}

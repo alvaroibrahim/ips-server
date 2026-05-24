@@ -1,0 +1,72 @@
+/* =========================================
+   PAGE WRAPPER
+   ========================================= */
+.analytics-page-wrapper {
+  background-color: #f4f7fe; /* Latar Neumorphism (sama dengan Dashboard) */
+  min-height: 100vh;
+  padding: 20px;
+  animation: fadeIn 0.4s ease-in;
+}
+
+/* Container untuk membuat judul dan badge sejajar secara horizontal */
+.analytics-header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.analytics-page-title {
+  margin: 0;
+  font-size: 26px;
+  color: #2d3748; /* Abu-abu sangat gelap */
+  font-weight: 800;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  letter-spacing: -0.5px;
+}
+
+/* =========================================
+   BADGE: NEUMORPHIC INSET (TENGGELAM)
+   ========================================= */
+.total-reports-badge.neu-inset-badge {
+  background-color: #f4f7fe; 
+  color: #64748b; 
+  font-weight: 700; 
+  font-size: 13px;
+  padding: 10px 24px;
+  border-radius: 50px; 
+  border: none; 
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  /* Efek tenggelam (lubang digital) */
+  box-shadow: inset 4px 4px 8px #dce1f0, inset -4px -4px 8px #ffffff;
+  
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+/* Angka Laporan Dibuat Menonjol (Biru LED) */
+.total-reports-badge.neu-inset-badge span {
+  font-size: 18px; 
+  color: #3b82f6; 
+  font-weight: 900;
+  margin-left: 4px;
+}
+
+/* Animasi Muncul Halus */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsivitas untuk layar HP */
+@media (max-width: 600px) {
+  .analytics-header-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+}

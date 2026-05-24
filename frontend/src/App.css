@@ -1,0 +1,53 @@
+/* =========================================
+   CSS BAWAAN REACT (Dipertahankan)
+   ========================================= */
+.App { text-align: center; }
+.App-logo { height: 40vmin; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .App-logo { animation: App-logo-spin infinite 20s linear; } }
+.App-header { background-color: #282c34; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(10px + 2vmin); color: white; }
+.App-link { color: #61dafb; }
+@keyframes App-logo-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* =========================================
+   [BARU] GLOBAL RESET & LAYOUT INTRACK SYSTEM
+   ========================================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f4f7fe; 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.app-layout {
+  display: block; 
+  min-height: 100vh;
+  background-color: #f4f7fe;
+  width: 100%;
+}
+
+/* Area Konten Utama (Kondisi Terbuka Normal) */
+.main-content {
+  margin-left: 260px; 
+  width: calc(100% - 260px); 
+  padding: 30px 40px; 
+  min-height: 100vh;
+  box-sizing: border-box; 
+  
+  /* [BARU] Animasi Mulus saat margin dan width berubah */
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* [BARU] Area Konten Utama (Kondisi Sidebar Dilipat) */
+.main-content.collapsed {
+  margin-left: 88px; /* Mengikuti lebar sidebar yang mengecil */
+  width: calc(100% - 88px); /* Melebar untuk menutupi sisa ruang kosong */
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

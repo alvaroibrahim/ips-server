@@ -1,0 +1,207 @@
+/* =========================================
+   PAGE WRAPPER & HEADER
+   ========================================= */
+.logs-container { 
+  background-color: #f4f7fe; 
+  min-height: 100vh;
+  padding: 20px;
+  animation: fadeIn 0.4s ease-out; 
+}
+
+.analytics-header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.analytics-page-title {
+  margin: 0;
+  font-size: 26px;
+  color: #2d3748; 
+  font-weight: 800;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  letter-spacing: -0.5px;
+}
+
+@keyframes fadeIn { 
+  from { opacity: 0; transform: translateY(10px); } 
+  to { opacity: 1; transform: translateY(0); } 
+}
+
+/* =========================================
+   UTILITY & NEUMORPHISM CLASSES
+   ========================================= */
+.neu-outset {
+  background-color: #f4f7fe; 
+  border-radius: 20px; 
+  padding: 25px 30px; 
+  border: none; 
+  box-shadow: 8px 8px 16px #dce1f0, -8px -8px 16px #ffffff;
+  width: 100%; 
+  box-sizing: border-box;
+  margin-bottom: 30px;
+}
+
+.neu-inset-input {
+  padding: 14px 16px; font-size: 13px; font-weight: 600; color: #2d3748;
+  border: none; border-radius: 12px; background-color: #f4f7fe;
+  box-shadow: inset 5px 5px 10px #dce1f0, inset -5px -5px 10px #ffffff;
+  outline: none; transition: all 0.2s ease; font-family: inherit;
+}
+
+.neu-inset-input:focus {
+  box-shadow: inset 6px 6px 12px #dce1f0, inset -6px -6px 12px #ffffff, 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+select.forced-select {
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238292a6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; cursor: pointer;
+}
+
+.btn-neu-action {
+  padding: 12px 24px; border-radius: 12px; font-size: 13px; font-weight: 800;
+  cursor: pointer; display: flex; align-items: center; gap: 8px; border: none;
+  background-color: #f4f7fe; box-shadow: 6px 6px 12px #dce1f0, -6px -6px 12px #ffffff;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); letter-spacing: 0.5px;
+  color: #475569;
+}
+
+.btn-blue { color: #3b82f6; }
+.btn-red { color: #ef4444; }
+.btn-green { color: #10b981; }
+
+.btn-neu-action:active:not(:disabled) {
+  transform: scale(0.96); box-shadow: inset 4px 4px 8px #dce1f0, inset -4px -4px 8px #ffffff;
+}
+
+.btn-neu-action:disabled {
+  opacity: 0.5; cursor: not-allowed; box-shadow: none; color: #a0aec0;
+}
+
+/* =========================================
+   HEADER SECTIONS (CHART, FILTER, TABLE)
+   ========================================= */
+.neu-table-header, .filter-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px dashed #dce1f0; 
+}
+.filter-header { justify-content: flex-start; gap: 12px; }
+
+.header-title-section { display: flex; align-items: center; }
+
+.filter-icon-inset {
+  width: 32px; height: 32px; border-radius: 8px; background-color: #f4f7fe;
+  display: flex; justify-content: center; align-items: center;
+  box-shadow: inset 3px 3px 6px #dce1f0, inset -3px -3px 6px #ffffff;
+}
+
+.filter-section-title {
+  margin: 0; font-size: 16px; font-weight: 800; color: #2d3748; 
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+.filter-controls-wrapper {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px;
+}
+
+.filter-group {
+  display: flex; flex-direction: column; min-width: 160px; flex: 1; gap: 8px;
+}
+
+.filter-group label {
+  font-size: 12px; font-weight: 800; color: #8292a6; text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.filter-actions { display: flex; margin-left: auto; }
+
+/* =========================================
+   TABLE - FLOATING ROWS (KOLAM INSET)
+   ========================================= */
+.table-responsive {
+  overflow-x: auto; width: 100%; background-color: #f4f7fe;
+  border-radius: 16px; padding: 15px 20px 25px 20px; 
+  box-shadow: inset 6px 6px 12px #dce1f0, inset -6px -6px 12px #ffffff;
+}
+
+.custom-history-table.neu-table {
+  width: 100%; border-collapse: separate; border-spacing: 0 14px; text-align: left;
+}
+
+.custom-history-table.neu-table th {
+  background-color: transparent; color: #8292a6; font-size: 11px;           
+  padding: 5px 20px 15px 20px; border: none; font-weight: 800;
+  white-space: nowrap; letter-spacing: 1.5px; 
+}
+
+.custom-history-table.neu-table tbody tr {
+  background-color: #f4f7fe; box-shadow: 5px 5px 10px #dce1f0, -5px -5px 10px #ffffff;
+  border-radius: 15px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-history-table.neu-table tbody tr:hover {
+  transform: scale(0.99); box-shadow: inset 4px 4px 8px #dce1f0, inset -4px -4px 8px #ffffff;
+}
+
+.custom-history-table.neu-table td {
+  padding: 16px 20px; font-size: 13px; color: #475569; border: none; 
+}
+
+.custom-history-table.neu-table td:first-child { border-top-left-radius: 15px; border-bottom-left-radius: 15px; }
+.custom-history-table.neu-table td:last-child { border-top-right-radius: 15px; border-bottom-right-radius: 15px; }
+
+.center-align { text-align: center !important; }
+.text-center { text-align: center !important; }
+.font-bold-dark { font-weight: 700; color: #2d3748; }
+
+/* =========================================
+   PAGINATION
+   ========================================= */
+.pagination-controls.neu-pagination {
+  display: flex; justify-content: flex-end; align-items: center; gap: 15px;
+  padding-top: 25px; margin-top: 10px; border-top: none; 
+}
+
+.pagination-controls.neu-pagination span { font-size: 12px; font-weight: 800; color: #8292a6; letter-spacing: 1px; }
+
+/* =========================================
+   BADGES (DIPERTAHANKAN SESUAI PERMINTAAN)
+   ========================================= */
+.mac-badge-oval {
+  display: inline-block; background-color: #475569; color: #ffffff; font-weight: bold; padding: 6px 14px; 
+  border-radius: 20px; font-size: 11px; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(71, 85, 105, 0.2); 
+  font-family: monospace;
+}
+
+.room-badge { 
+  /* Menggunakan flexbox adalah cara paling ampuh agar teks selalu pas di tengah badge */
+  display: inline-flex; 
+  justify-content: center;
+  align-items: center;
+  
+  /* Hapus height dan line-height, ganti dengan padding agar lebih natural */
+  padding: 4px 12px; 
+  min-width: 90px; /* Gunakan min-width agar bisa melar jika nama ruangan panjang */
+  
+  background-color: #35ab62ba; 
+  color: #ffffff; 
+  border-radius: 20px; 
+  font-size: 12px;
+  font-weight: bold; 
+  
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  box-shadow: 0 2px 4px rgba(46, 204, 113, 0.2); 
+}
+
+.signal-badge { 
+  display: inline-block; padding: 6px 14px; border-radius: 20px; color: white; 
+  font-weight: 700; font-size: 11px; min-width: 70px; text-align: center; letter-spacing: 0.5px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.signal-good { background-color: #10b981; } /* Hijau Emerald Neumorphism */
+.signal-medium { background-color: #f59e0b; } /* Orange Amber */
+.signal-bad { background-color: #ef4444; } /* Merah Red */
