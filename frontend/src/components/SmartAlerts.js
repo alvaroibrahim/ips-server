@@ -11,15 +11,15 @@ const SmartAlerts = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({ equipment_id: "", room_id: "" });
 
-  const API_ALERTS = "http://localhost:5000/api/alerts";
-
+  const API_ALERTS = `${process.env.REACT_APP_API_URL}/api/alerts`;
+  
   const fetchData = useCallback(async () => {
     try {
       const [alertRes, rulesRes, equipRes, roomRes] = await Promise.all([
         axios.get(API_ALERTS),
         axios.get(`${API_ALERTS}/rules`),
-        axios.get("http://localhost:5000/api/equipment"),
-        axios.get("http://localhost:5000/api/analytics/rooms")
+        axios.get(`${process.env.REACT_APP_API_URL}/api/equipment`),
+        axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/rooms`)
       ]);
       setAlerts(alertRes.data);
       setRules(rulesRes.data);

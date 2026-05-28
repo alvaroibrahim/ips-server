@@ -3,7 +3,7 @@ import io from 'socket.io-client';
 import axios from 'axios';
 import './Map2D.css';
 
-const socket = io('http://localhost:5000');
+const socket = io(process.env.REACT_APP_API_URL || 'http://localhost:5000');
 
 // [FUNGSI BARU] Standardisasi MAC Address agar data dari Socket (Backend) 
 // 100% cocok dengan data dari Database (PostgreSQL)
@@ -40,21 +40,21 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
 
   const fetchRoomsStatus = async () => {
     try {
-      const response = await axios.get("http://localhost:5000/api/analytics/rooms");
+      const response = await axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/rooms`);
       setRoomsData(response.data.filter(r => r.x_pos !== null));
     } catch (error) { console.error("Error fetching rooms:", error); }
   };
 
   const fetchGateways = async () => {
     try {
-      const response = await axios.get("http://localhost:5000/api/analytics/gateways-list");
+      const response = await axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/gateways-list`);
       setGateways(response.data);
     } catch (err) { console.error("Error fetching gateways:", err); }
   };
 
   const fetchCurrentMap = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/map/current");
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/map/current`);
       if (res.data.imageUrl) {
         setMapUrl(`${res.data.imageUrl}?t=${new Date().getTime()}`);
       }
@@ -114,13 +114,13 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
   const handleSaveNewRoom = async () => {
     if (!newRoomForm.name || !tempCoords) return alert("Silakan isi nama ruangan!");
     try {
-      const res = await axios.post("http://localhost:5000/api/analytics/rooms", {
+      const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/analytics/rooms`, {
         name: newRoomForm.name,
         x_pos: tempCoords.x,
         y_pos: tempCoords.y
       });
       if (newRoomForm.gatewayId) {
-        await axios.put(`http://localhost:5000/api/analytics/rooms/${res.data.id}/gateway`, {
+        await axios.put(`${process.env.REACT_APP_API_URL}/api/analytics/rooms/${res.data.id}/gateway`, {
           gatewayId: newRoomForm.gatewayId
         });
       }
@@ -139,7 +139,7 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
   const handleRoomClick = async (roomId, roomName) => {
     if (externalSelectionMode) return;
     try {
-      const response = await fetch(`http://localhost:5000/api/analytics/active-tags/${roomId}`);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/analytics/active-tags/${roomId}`);
       const data = await response.json();
       setSelectedRoomTags(data);
       setCurrentRoomName(roomName);

@@ -11,7 +11,7 @@ const SummaryCards = () => {
 
   useEffect(() => {
     const fetchStats = () => {
-      axios.get("http://localhost:5000/api/analytics/summary")
+      axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/summary`)
         .then(res => setStats(res.data))
         .catch(err => console.error("Error fetching stats:", err));
     };

@@ -15,8 +15,8 @@ const RoomManagement = ({ onTriggerAddRoom }) => {
   const fetchData = async () => {
     try {
       const [roomRes, gwRes] = await Promise.all([
-        axios.get("http://localhost:5000/api/analytics/rooms"),
-        axios.get("http://localhost:5000/api/analytics/gateways-list")
+        axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/rooms`),
+        axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/gateways-list`)
       ]);
       setRooms(roomRes.data);
       setGateways(gwRes.data);
@@ -27,7 +27,7 @@ const RoomManagement = ({ onTriggerAddRoom }) => {
 
   const handleGatewayUpdate = async (roomId, gatewayId) => {
     if (!gatewayId) {
-      await axios.put(`http://localhost:5000/api/analytics/rooms/${roomId}/gateway`, { gatewayId: null });
+      await axios.put(`${process.env.REACT_APP_API_URL}/api/analytics/rooms/${roomId}/gateway`, { gatewayId: null });
       return fetchData();
     }
     const selectedGw = gateways.find(g => g.id === parseInt(gatewayId));
@@ -36,7 +36,7 @@ const RoomManagement = ({ onTriggerAddRoom }) => {
       if (!confirmMove) return;
     }
     try {
-      await axios.put(`http://localhost:5000/api/analytics/rooms/${roomId}/gateway`, { gatewayId });
+      await axios.put(`${process.env.REACT_APP_API_URL}/api/analytics/rooms/${roomId}/gateway`, { gatewayId });
       fetchData();
     } catch (err) { alert("Update failed"); }
   };
@@ -44,7 +44,7 @@ const RoomManagement = ({ onTriggerAddRoom }) => {
   const handleDelete = async (id) => {
     if (window.confirm("Delete this room?")) {
       try {
-        await axios.delete(`http://localhost:5000/api/analytics/rooms/${id}`);
+        await axios.delete(`${process.env.REACT_APP_API_URL}/api/analytics/rooms/${id}`);
         fetchData(); 
       } catch (err) {
         const errorMessage = err.response?.data?.message 
@@ -73,7 +73,7 @@ const RoomManagement = ({ onTriggerAddRoom }) => {
   const handleSaveCalibration = async () => {
     try {
       // Mengirim request PUT ke backend untuk update A dan n
-      await axios.put(`http://localhost:5000/api/analytics/rooms/${editingRoom.id}/calibration`, {
+      await axios.put(`${process.env.REACT_APP_API_URL}/api/analytics/rooms/${editingRoom.id}/calibration`, {
         rssi_base_a: editA,
         path_loss_n: editN
       });

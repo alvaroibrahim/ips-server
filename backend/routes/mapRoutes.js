@@ -52,7 +52,8 @@ router.post('/upload', upload.single('mapImage'), (req, res) => {
         }
         
         // Buat URL yang bisa diakses oleh frontend
-        const imageUrl = `http://localhost:5000/uploads/${req.file.filename}`;
+        const baseUrl = process.env.BASE_URL || `http://${req.headers.host}`;
+        res.json({ success: true, imageUrl: `${baseUrl}/uploads/${mapFile}` });
         
         res.json({ 
             success: true, 
@@ -75,7 +76,8 @@ router.get('/current', (req, res) => {
         
         const mapFile = files.find(f => f.startsWith('current_map'));
         if (mapFile) {
-            res.json({ success: true, imageUrl: `http://localhost:5000/uploads/${mapFile}` });
+            const baseUrl = process.env.BASE_URL || `http://${req.headers.host}`;
+            res.json({ success: true, imageUrl: `${baseUrl}/uploads/${mapFile}` });
         } else {
             // Jika belum ada peta yang diunggah, kirim null (frontend bisa pakai gambar default bawaan)
             res.json({ success: true, imageUrl: null }); 

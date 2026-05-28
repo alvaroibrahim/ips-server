@@ -32,7 +32,7 @@ const GatewayModal = ({ isOpen, onClose, onSave, editData }) => {
 
     const fetchRooms = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/gateways/available-rooms');
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/api/gateways/available-rooms`);
             const result = await response.json();
             
             if (result.success) {

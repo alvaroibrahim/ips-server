@@ -22,7 +22,7 @@ const ActivityLogs = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [logsPerPage] = useState(10);
 
-  const API_BASE_URL = "http://localhost:5000/api/analytics";
+  const API_BASE_URL = `${process.env.REACT_APP_API_URL}/api/analytics`;
 
   const fetchRooms = useCallback(async () => {
     try {
@@ -33,7 +33,7 @@ const ActivityLogs = () => {
 
   const fetchEquipments = useCallback(async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/equipment");
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/equipment`);
       if (res.data && Array.isArray(res.data)) {
         const taggedEquipment = res.data.filter(eq => eq.tag_id !== null);
         setEquipments(taggedEquipment);

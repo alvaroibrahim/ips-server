@@ -16,9 +16,9 @@ const EquipmentManagement = () => {
   const fetchData = async () => {
     try {
       const [resItems, resStats, resTags] = await Promise.all([
-        axios.get("http://localhost:5000/api/equipment"),
-        axios.get("http://localhost:5000/api/equipment/stats"),
-        axios.get("http://localhost:5000/api/tags")
+        axios.get(`${process.env.REACT_APP_API_URL}/api/equipment`),
+        axios.get(`${process.env.REACT_APP_API_URL}/api/equipment/stats`),
+        axios.get(`${process.env.REACT_APP_API_URL}/api/tags`)
       ]);
       setItems(resItems.data);
       setStats(resStats.data);
@@ -52,9 +52,9 @@ const EquipmentManagement = () => {
     e.preventDefault();
     try {
       if (editId) {
-        await axios.put(`http://localhost:5000/api/equipment/${editId}`, formData);
+        await axios.put(`${process.env.REACT_APP_API_URL}/api/equipment/${editId}`, formData);
       } else {
-        await axios.post("http://localhost:5000/api/equipment", formData);
+        await axios.post(`${process.env.REACT_APP_API_URL}/api/equipment`, formData);
       }
       handleCloseModal();
       fetchData();
@@ -63,7 +63,7 @@ const EquipmentManagement = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm("Delete this equipment? This will also unassign the tag.")) {
-      await axios.delete(`http://localhost:5000/api/equipment/${id}`);
+      await axios.delete(`${process.env.REACT_APP_API_URL}/api/equipment/${id}`);
       fetchData();
     }
   };

@@ -31,7 +31,7 @@ function DwellHistoryTable({ onUpdateTotal }) {
   useEffect(() => {
     const fetchHistory = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/analytics/history");
+        const response = await fetch(`${process.env.REACT_APP_API_URL}/api/analytics/history`);
         const data = await response.json();
         
         const sortedData = data.sort((a, b) => new Date(b.entered_at) - new Date(a.entered_at));

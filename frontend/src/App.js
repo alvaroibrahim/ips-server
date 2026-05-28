@@ -72,7 +72,7 @@ function AppContent() {
     formData.append('mapImage', file);
 
     try {
-      await axios.post('http://localhost:5000/api/map/upload', formData, {
+      await axios.post(`${process.env.REACT_APP_API_URL}/api/map/upload`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       alert('Peta 2D berhasil diperbarui!');

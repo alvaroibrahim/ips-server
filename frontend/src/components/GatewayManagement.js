@@ -8,7 +8,7 @@ const GatewayManagement = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editData, setEditData] = useState(null);
 
-    const API_URL = 'http://localhost:5000/api/gateways';
+    const API_URL = `${process.env.REACT_APP_API_URL}/api/gateways`;
 
     const fetchGateways = useCallback(async () => {
         try {

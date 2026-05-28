@@ -15,7 +15,7 @@ const CurrentPositions = () => {
   useEffect(() => {
     const fetchPositions = () => {
       // Frontend memanggil API Backend, bukan memanggil Database langsung
-      axios.get("http://localhost:5000/api/analytics/current-positions")
+      axios.get(`${process.env.REACT_APP_API_URL}/api/analytics/current-positions`)
         .then(res => setPositions(res.data))
         .catch(err => console.error("Error fetching positions:", err));
     };

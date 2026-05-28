@@ -14,8 +14,8 @@ const TagManagement = () => {
   const fetchData = async () => {
     try {
       const [resTags, resEquip] = await Promise.all([
-        axios.get('http://localhost:5000/api/tags'),
-        axios.get('http://localhost:5000/api/equipment')
+        axios.get(`${process.env.REACT_APP_API_URL}/api/tags`),
+        axios.get(`${process.env.REACT_APP_API_URL}/api/equipment`)
       ]);
       setTags(resTags.data);
       setEquipmentList(resEquip.data);
@@ -51,9 +51,9 @@ const TagManagement = () => {
     e.preventDefault();
     try {
       if (editId) {
-        await axios.put(`http://localhost:5000/api/tags/${editId}`, formData);
+        await axios.put(`${process.env.REACT_APP_API_URL}/api/tags/${editId}`, formData);
       } else {
-        await axios.post('http://localhost:5000/api/tags', formData);
+        await axios.post(`${process.env.REACT_APP_API_URL}/api/tags`, formData);
       }
       handleCloseModal();
       fetchData();
@@ -65,7 +65,7 @@ const TagManagement = () => {
   const handleDelete = async (id, name) => {
     if (window.confirm(`Hapus tag ${name}? Semua data history akan ikut terhapus.`)) {
       try {
-        await axios.delete(`http://localhost:5000/api/tags/${id}`);
+        await axios.delete(`${process.env.REACT_APP_API_URL}/api/tags/${id}`);
         fetchData();
       } catch (err) {
         alert("Gagal menghapus tag.");
