@@ -49,7 +49,6 @@ router.post('/', async (req, res) => {
     try {
         const { name, mac_address } = req.body;
         
-        // PERBAIKAN: Validasi input kosong, hapus '!room_id' agar ruangan tidak wajib diisi
         if (!name || !mac_address) {
             return res.status(400).json({ 
                 success: false, 
@@ -65,15 +64,12 @@ router.post('/', async (req, res) => {
         });
     } catch (err) {
         console.error("Error in POST /api/gateways:", err);
-        
-        // MENANGANI ERROR DUPLIKAT MAC ADDRESS (Code 23505)
         if (err.code === '23505') {
             return res.status(400).json({ 
                 success: false, 
                 message: `Gagal: MAC Address ${req.body.mac_address} sudah terdaftar!` 
             });
         }
-
         res.status(500).json({ success: false, message: "Terjadi kesalahan pada server." });
     }
 });
@@ -92,15 +88,12 @@ router.put('/:id', async (req, res) => {
         });
     } catch (err) {
         console.error("Error in PUT /api/gateways:", err);
-
-        // Menangani error duplikat saat edit
         if (err.code === '23505') {
             return res.status(400).json({ 
                 success: false, 
                 message: `Gagal: MAC Address ${req.body.mac_address} sudah digunakan perangkat lain!` 
             });
         }
-
         res.status(400).json({ success: false, message: err.message });
     }
 });
@@ -119,6 +112,37 @@ router.delete('/:id', async (req, res) => {
     } catch (err) {
         console.error("Error in DELETE /api/gateways:", err);
         res.status(500).json({ success: false, message: "Gagal menghapus gateway." });
+    }
+});
+
+/**
+ * @route   POST /api/gateways/:mac/wifi
+ * @desc    Mengirim perintah perubahan jaringan WiFi ke Gateway via MQTT
+ */
+router.post('/:mac/wifi', async (req, res) => {
+    try {
+        const { mac } = req.params;
+        const { ssid, password } = req.body;
+
+        if (!ssid || !password) {
+            return res.status(400).json({ 
+                success: false, 
+                message: "Kolom SSID dan Password wajib diisi." 
+            });
+        }
+
+        await gatewayService.updateGatewayWiFi(mac, ssid, password);
+
+        res.status(200).json({ 
+            success: true, 
+            message: "Perintah update WiFi berhasil dikirim ke Gateway." 
+        });
+    } catch (err) {
+        console.error("Error in POST /api/gateways/:mac/wifi:", err);
+        res.status(500).json({ 
+            success: false, 
+            message: err.message || "Gagal mengirim perintah ke Gateway." 
+        });
     }
 });
 

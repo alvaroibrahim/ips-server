@@ -17,21 +17,14 @@ const authService = require('./services/authService');
 const cors = require("cors");
 const path = require("path");
 
-// Import fungsi autoCheckoutTags dari dwellAnalyticsService
 const { autoCheckoutTags } = require("./services/dwellAnalyticsService");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// =========================================
-// PENGATURAN FOLDER STATIS (Untuk Peta 2D)
-// =========================================
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// =========================================
-// RUTE API
-// =========================================
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/gateways", gatewayRoutes);
 app.use('/api/tags', tagRoutes);
@@ -41,13 +34,8 @@ app.use('/api/alerts', alertRoutes);
 app.use('/api/auth', authRoutes); 
 
 const server = http.createServer(app);
-const io = socketIo(server, {
-  cors: { origin: "*" }
-});
+const io = socketIo(server, { cors: { origin: "*" } });
 
-// =========================================
-// 1. KONEKSI MQTT (DATA DARI ESP32)
-// =========================================
 const mqttClient = mqtt.connect(process.env.MQTT_BROKER || 'mqtt://localhost');
 
 mqttClient.on("connect", () => {
@@ -55,143 +43,144 @@ mqttClient.on("connect", () => {
   console.log("✅ Terhubung ke MQTT Broker");
 });
 
-// =========================================
-// 2. PEMROSESAN DATA REAL-TIME
-// =========================================
+const memoryCache = {
+  tags: new Map(),
+  gateways: new Map(),
+  roomConfigs: new Map(),
+  tagLocations: new Map() 
+};
+
 mqttClient.on("message", async (topic, message) => {
   try {
+    const processingStartTime = Date.now();
     const data = JSON.parse(message.toString());
-    
-    // Paksa format teks menjadi HURUF KAPITAL (Uppercase)
     const macAddr = String(data.tag).toUpperCase();
     const gwMac = String(data.gw).toUpperCase();
 
-    // =========================================================
-    // A. VALIDASI TAG (Strict Mode / Zero Trust)
-    // =========================================================
-    const tagCheck = await pool.query(
-      "SELECT id FROM tags WHERE mac_address = $1",
-      [macAddr]
-    );
-
-    if (tagCheck.rows.length === 0) {
-      return;
+    let tagId = memoryCache.tags.get(macAddr);
+    if (!tagId) {
+      const tagCheck = await pool.query("SELECT id FROM tags WHERE mac_address = $1", [macAddr]);
+      if (tagCheck.rows.length === 0) return;
+      tagId = tagCheck.rows[0].id;
+      memoryCache.tags.set(macAddr, tagId);
     }
+    pool.query("UPDATE tags SET last_seen = NOW() WHERE id = $1", [tagId]).catch(() => {});
 
-    const tagId = tagCheck.rows[0].id;
-    await pool.query("UPDATE tags SET last_seen = NOW() WHERE id = $1", [tagId]);
+    let gwData = memoryCache.gateways.get(gwMac);
+    if (!gwData) {
+      const gwRes = await pool.query("SELECT id, room_id FROM gateways WHERE mac_address = $1", [gwMac]);
+      if (gwRes.rows.length === 0) return;
+      gwData = { id: gwRes.rows[0].id, roomId: gwRes.rows[0].room_id };
+      memoryCache.gateways.set(gwMac, gwData);
+    }
+    pool.query("UPDATE gateways SET status = 'online', last_seen = NOW() WHERE id = $1", [gwData.id]).catch(() => {});
 
-    // B. Update status Gateway & Ambil Room ID Mentah
-    const gwRes = await pool.query(
-      `UPDATE gateways
-       SET status = 'online', last_seen = NOW()
-       WHERE mac_address = $1
-       RETURNING id, room_id`,
-      [gwMac]
-    );
+    const gatewayId = gwData.id;
+    const rawRoomId = gwData.roomId;
 
-    if (gwRes.rows.length === 0) return;
-    const gatewayId = gwRes.rows[0].id;
-    const rawRoomId = gwRes.rows[0].room_id;
-
-    // =========================================================
-    // C1. AMBIL KALIBRASI RUANGAN DARI DATABASE
-    // =========================================================
     let rssiBaseA = -60; 
     let pathLossN = 2.5; 
-
     if (rawRoomId) {
-      const roomConfig = await pool.query("SELECT rssi_base_a, path_loss_n FROM rooms WHERE id = $1", [rawRoomId]);
-      if (roomConfig.rows.length > 0) {
-        rssiBaseA = roomConfig.rows[0].rssi_base_a !== null ? roomConfig.rows[0].rssi_base_a : -60;
-        pathLossN = roomConfig.rows[0].path_loss_n !== null ? parseFloat(roomConfig.rows[0].path_loss_n) : 2.5;
+      let config = memoryCache.roomConfigs.get(rawRoomId);
+      if (!config) {
+        const roomConfig = await pool.query("SELECT rssi_base_a, path_loss_n FROM rooms WHERE id = $1", [rawRoomId]);
+        config = { A: -60, n: 2.5 };
+        if (roomConfig.rows.length > 0) {
+          config.A = roomConfig.rows[0].rssi_base_a !== null ? roomConfig.rows[0].rssi_base_a : -60;
+          config.n = roomConfig.rows[0].path_loss_n !== null ? parseFloat(roomConfig.rows[0].path_loss_n) : 2.5;
+        }
+        memoryCache.roomConfigs.set(rawRoomId, config);
       }
+      rssiBaseA = config.A;
+      pathLossN = config.n;
     }
 
-    // =========================================================
-    // C2. INTERSEPSI KALMAN FILTER, LOG-NORMAL SHADOWING & HYSTERESIS
-    // =========================================================
     const rawRssi = data.filt; 
-    
-    // [PERBAIKAN] Pastikan memanggil lengkap dengan rssiBaseA dan pathLossN
     const { smoothedRssi, estimatedDistance, bestRoomId } = positioning.getSmoothedRssiAndBestRoom(tagId, gatewayId, rawRssi, rawRoomId, rssiBaseA, pathLossN);
 
-    // Log terminal
-    console.log(`[KALMAN] Tag ${macAddr.substring(macAddr.length-5)} | Mentah: ${rawRssi} dBm ➡️ Halus: ${smoothedRssi} dBm | Jarak: ${estimatedDistance} m | Room: ${bestRoomId}`);
+    console.log(`[KALMAN] Tag ${macAddr.substring(macAddr.length-5)} | Mentah: ${rawRssi} dBm ➡️ Halus: ${smoothedRssi} dBm | Room: ${bestRoomId}`);
 
-    // C3. Log RSSI ke Database 
-    await pool.query(
-      "INSERT INTO rssi_logs (tag_id, gateway_id, rssi, tag_mac, gateway_mac) VALUES ($1,$2,$3,$4,$5)",
-      [tagId, gatewayId, smoothedRssi, macAddr, gwMac]
-    );
-    
-    // D. Update Posisi Ruangan 
-    const finalRoomId = await positioning.updateTagState(tagId, bestRoomId);
-
-    // =========================================================
-    // [PERBAIKAN UTAMA] E. EMIT EVENT KE FRONTEND
-    // =========================================================
     io.emit("gateway_detect", {
         gatewayId: gatewayId,
         tagMac: macAddr,
-        distance: estimatedDistance // <-- PROPERTI INI SEKARANG AKAN TERKIRIM
+        distance: estimatedDistance
     });
 
-    // Update Kapasitas Ruangan
-    const roomList = await pool.query("SELECT id FROM rooms");
-    for (const row of roomList.rows) {
-      const rid = row.id;
-      const capRes = await pool.query(
-        "SELECT COUNT(DISTINCT tag_id) FROM tag_room_history WHERE room_id = $1 AND exited_at IS NULL",
-        [rid]
-      );
-      io.emit("tag_update", { roomId: String(rid), count: parseInt(capRes.rows[0].count) });
-    }
+    pool.query("INSERT INTO rssi_logs (tag_id, gateway_id, rssi, raw_rssi, tag_mac, gateway_mac, created_at) VALUES ($1,$2,$3,$4,$5,$6, NOW())", 
+     [tagId, gatewayId, smoothedRssi, rawRssi, macAddr, gwMac]).catch((err) => {
+      console.error("Gagal insert ke rssi_logs:", err);
+    });
+
+    const previousRoom = memoryCache.tagLocations.get(tagId);
+    
+    if (previousRoom !== bestRoomId) {
+
+    const transitionTimestamp = Date.now();
+
+    memoryCache.tagLocations.set(tagId, bestRoomId);
+
+    positioning.updateTagState(tagId, bestRoomId)
+    .catch(err => console.error(err));
+
+    console.log(
+    `🚀 [TRANSISI RUANGAN] Tag ${macAddr} pindah ke Room ${bestRoomId}`
+    );
+
+    io.emit("room_transition", {
+    tagId,
+    roomId: bestRoomId,
+    transitionTimestamp
+    });
 
     io.emit("summary_update");
+    }
 
   } catch (err) {
     console.error("❌ Error MQTT:", err);
   }
 });
 
+// =====================================================================
+// [PERBAIKAN 100% REAL-TIME]: BROADCASTER ANIMASI MAP2D
+// Mengambil data dari RAM Node.js, bukan dari PostgreSQL
+// =====================================================================
+setInterval(async () => {
+  try {
+    // Menghitung kapasitas setiap ruangan langsung dari Memori (0 milidetik!)
+    const activeCounts = {};
+    for (const roomId of memoryCache.tagLocations.values()) {
+      if (!activeCounts[roomId]) activeCounts[roomId] = 0;
+      activeCounts[roomId]++;
+    }
+
+    const roomsRes = await pool.query("SELECT id FROM rooms");
+    for (const room of roomsRes.rows) {
+      const rid = String(room.id);
+      const count = activeCounts[rid] || 0;
+      io.emit("tag_update", { roomId: rid, count: count });
+    }
+  } catch (err) {
+    // abaikan error minor
+  }
+}, 1500); 
+
 // =========================================
-// 3. HEARTBEAT: DETEKSI OFFLINE
+// HEARTBEAT: DETEKSI OFFLINE
 // =========================================
 setInterval(async () => {
   try {
-    const gwResult = await pool.query(`
-      UPDATE gateways
-      SET status = 'offline'
-      WHERE last_seen < NOW() - INTERVAL '1 minute'
-      AND status = 'online'
-    `);
-    
-    if (gwResult.rowCount > 0) {
-      console.log(`[SYSTEM] ${gwResult.rowCount} gateway(s) set to offline.`);
-      io.emit("summary_update");
-    }
+    const gwResult = await pool.query(`UPDATE gateways SET status = 'offline' WHERE last_seen < NOW() - INTERVAL '1 minute' AND status = 'online'`);
+    if (gwResult.rowCount > 0) io.emit("summary_update");
 
     const checkedOutCount = await autoCheckoutTags();
-    
     if (checkedOutCount > 0) {
+      memoryCache.tagLocations.clear(); 
       io.emit("summary_update");
     }
-
-  } catch (err) {
-    console.error("❌ Heartbeat Error:", err);
-  }
+  } catch (err) { console.error("❌ Heartbeat Error:", err); }
 }, 10000); 
 
-// =========================================
-// RUN SERVER
-// =========================================
 const PORT = process.env.PORT || 5000;
-
 authService.initializeDefaultUsers().then(() => {
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-  });
-}).catch(err => {
-  console.error("Gagal menjalankan server:", err);
-});
+  server.listen(PORT, '0.0.0.0', () => console.log(`🚀 Server running on port ${PORT}`));
+}).catch(err => console.error("Gagal menjalankan server:", err));

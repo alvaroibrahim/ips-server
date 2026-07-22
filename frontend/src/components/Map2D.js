@@ -5,7 +5,7 @@ import './Map2D.css';
 
 const socket = io(process.env.REACT_APP_API_URL || 'http://localhost:5000');
 
-// [FUNGSI BARU] Standardisasi MAC Address agar data dari Socket (Backend) 
+// Standardisasi MAC Address agar data dari Socket (Backend) 
 // 100% cocok dengan data dari Database (PostgreSQL)
 const formatMac = (mac) => {
   if (!mac) return "";
@@ -15,9 +15,12 @@ const formatMac = (mac) => {
 const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
   const [roomCapacity, setRoomCapacity] = useState({});
   const [roomsData, setRoomsData] = useState([]);
-  const [activeGws, setActiveGws] = useState({});
-  
-  // [STATE BARU] Menampung data jarak Log-Normal Shadowing langsung dari Backend Server
+  const latencyResults = useRef([]);
+
+  // [STATE BARU] Menyimpan Gateway ID dari ruangan yang sedang diklik/dibuka modalnya
+  const [currentGatewayId, setCurrentGatewayId] = useState(null);
+
+  // Menampung data jarak Log-Normal Shadowing langsung dari Backend Server
   const [tagDistances, setTagDistances] = useState({});
 
   const [selectedRoomTags, setSelectedRoomTags] = useState([]);
@@ -78,24 +81,48 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
     });
 
     socket.on("gateway_detect", (data) => {
-      setActiveGws(prev => ({ ...prev, [data.gatewayId]: true }));
-      
-      // [INTEGRASI BACKEND] Tangkap nilai 'distance' dari WebSocket
-      // Lalu simpan dengan key MAC Address yang sudah disamakan formatnya
-      if (data.tagMac && data.distance !== undefined) {
+      // Menggunakan Kunci Komposit Mutlak (Gateway ID + Tag MAC)
+      if (data.tagMac && data.distance !== undefined && data.gatewayId) {
         const cleanMac = formatMac(data.tagMac);
         setTagDistances(prev => ({
           ...prev,
-          [cleanMac]: data.distance
+          [`${data.gatewayId}_${cleanMac}`]: data.distance
         }));
       }
-
-      setTimeout(() => setActiveGws(prev => ({ ...prev, [data.gatewayId]: false })), 1500);
     });
+
+    socket.on("room_transition", (data) => {
+
+      const latency =
+      Date.now() - data.transitionTimestamp;
+
+      latencyResults.current.push(latency);
+
+      console.log(
+      `[LATENCY] ${latency} ms`
+      );
+
+      });
+
+    window.showLatencyResults = () => {
+      console.table(latencyResults.current);
+    };
+
+    window.exportLatency = () => {
+      console.table(latencyResults.current);
+
+      const avg =
+        latencyResults.current.reduce((a,b)=>a+b,0)
+        / latencyResults.current.length;
+
+      console.log("Jumlah Data :", latencyResults.current.length);
+      console.log("Rata-rata :", avg.toFixed(2), "ms");
+    };
 
     return () => {
       socket.off("tag_update");
       socket.off("gateway_detect");
+      socket.off("room_transition");
     };
   }, []);
 
@@ -136,13 +163,18 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
     setNewRoomForm({ name: '', gatewayId: '' });
   };
 
-  const handleRoomClick = async (roomId, roomName) => {
+  // Menangkap gatewayId saat ruangan diklik
+  const handleRoomClick = async (roomId, roomName, gatewayId) => {
     if (externalSelectionMode) return;
     try {
       const response = await fetch(`${process.env.REACT_APP_API_URL}/api/analytics/active-tags/${roomId}`);
       const data = await response.json();
       setSelectedRoomTags(data);
       setCurrentRoomName(roomName);
+      
+      // Simpan Gateway ID ke state agar modal tahu laci jarak milik Gateway mana yang harus dibaca
+      setCurrentGatewayId(gatewayId);
+
       setIsModalOpen(true);
     } catch (error) { console.error(error); }
   };
@@ -183,8 +215,13 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
         <img ref={mapRef} src={mapUrl} alt="Floor Plan" />
 
         {roomsData.map((dbRoom) => {
+          // Status aktif (hijau/animasi) hanya ditentukan oleh kapasitas tag resmi
           const count = roomCapacity[String(dbRoom.id)] || 0;
-          const isDetecting = dbRoom.gateway_id ? activeGws[dbRoom.gateway_id] : false;
+          const isActive = count > 0;
+          
+          // Sabuk Pengaman Ganda: Mencari Gateway ID yang sah jika struktur DB bersilang
+          const linkedGw = gateways.find(gw => String(gw.room_id) === String(dbRoom.id));
+          const safeGatewayId = dbRoom.gateway_id || (linkedGw ? linkedGw.id : null);
 
           return (
             <div key={dbRoom.id} style={{
@@ -195,12 +232,15 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
               zIndex: 100,
               pointerEvents: externalSelectionMode ? 'none' : 'auto'
             }}>
-              {isDetecting && <div className="gateway-pulse-ring"></div>}
+              {/* Animasi Radar HANYA muncul jika ruangan terisi (isActive === true) */}
+              {isActive && <div className="gateway-pulse-ring"></div>}
+              
               <div
-                className={`gateway-marker-red ${isDetecting ? 'active' : ''}`}
-                onClick={() => handleRoomClick(dbRoom.id, dbRoom.room_name)}
+                className={`gateway-marker-default ${isActive ? 'active' : ''}`}
+                // Sisipkan safeGatewayId sebagai parameter ketiga agar akurat
+                onClick={() => handleRoomClick(dbRoom.id, dbRoom.room_name, safeGatewayId)}
               >
-                {count > 0 && <div className="tag-superscript">{count}</div>}
+                {isActive && <div className="tag-superscript">{count}</div>}
               </div>
               
               {/* Logika Kondisional: Render label HANYA jika showLabels bernilai true */}
@@ -256,9 +296,9 @@ const Map2D = ({ externalSelectionMode, setExternalSelectionMode }) => {
               {selectedRoomTags.length > 0 ? (
                 selectedRoomTags.map((tag, i) => {
                   
-                  // [PENCOCOKAN PRESISI] Menarik data jarak dengan format MAC yang diseragamkan
                   const safeMac = formatMac(tag.mac_address);
-                  const dist = tagDistances[safeMac];
+                  // Membaca jarak secara eksklusif menggunakan ID Gateway dari Modal
+                  const dist = tagDistances[`${currentGatewayId}_${safeMac}`];
 
                   return (
                     <div key={i} className="tag-item-card">

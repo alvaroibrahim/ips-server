@@ -25,28 +25,25 @@ const alertService = {
       const eqName = eqRes.rows[0].name;
       console.log(`[GEOFENCE RADAR] 📦 Terdeteksi Equipment: ${eqName} (ID: ${equipmentId})`);
 
-      // 2. CEK ATURAN GEOFENCE
       const ruleRes = await pool.query(
         "SELECT * FROM geofence_rules WHERE equipment_id = $1 AND room_id = $2",
         [equipmentId, roomId]
       );
 
       if (ruleRes.rows.length > 0) {
-        // Ambil nama ruangan
+
         const roomRes = await pool.query("SELECT name FROM rooms WHERE id = $1", [roomId]);
         const roomName = roomRes.rows.length > 0 ? roomRes.rows[0].name : `Room ${roomId}`;
         
         const message = `🚨 PELANGGARAN: ${eqName} terdeteksi memasuki area terlarang (${roomName})!`;
         console.log(`[GEOFENCE RADAR] ❌ PELANGGARAN TERDETEKSI! Menyiapkan peringatan...`);
 
-        // 3. ANTI-SPAM (5 Menit)
         const recentAlerts = await pool.query(
           "SELECT id FROM alerts WHERE equipment_id = $1 AND room_id = $2 AND created_at >= NOW() - INTERVAL '5 minutes'",
           [equipmentId, roomId]
         );
 
         if (recentAlerts.rows.length === 0) {
-          // 4. SIMPAN KE DATABASE ALERTS
           await pool.query(
             "INSERT INTO alerts (equipment_id, room_id, message) VALUES ($1, $2, $3)",
             [equipmentId, roomId, message]

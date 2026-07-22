@@ -1,21 +1,27 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import GatewayModal from './GatewayModal';
+import GatewayWiFiModal from './GatewayWiFiModal';
 import './GatewayManagement.css';
 
 const GatewayManagement = () => {
     const [gateways, setGateways] = useState([]);
     const [stats, setStats] = useState({ total: 0, online: 0, offline: 0 });
+    
+    // State untuk Modal CRUD
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editData, setEditData] = useState(null);
 
-    const API_URL = `${process.env.REACT_APP_API_URL}/api/gateways`;
+    // State untuk Modal WiFi
+    const [isWifiModalOpen, setIsWifiModalOpen] = useState(false);
+    const [wifiTargetGateway, setWifiTargetGateway] = useState(null);
+
+    const API_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/gateways`;
 
     const fetchGateways = useCallback(async () => {
         try {
             const response = await fetch(API_URL);
             
             if (!response.ok) {
-                const errorText = await response.text();
                 throw new Error(`Server Error: ${response.status}`);
             }
 
@@ -36,6 +42,7 @@ const GatewayManagement = () => {
         return () => clearInterval(interval);
     }, [fetchGateways]);
 
+    // Handlers untuk Modal CRUD
     const handleOpenAdd = () => {
         setEditData(null);
         setIsModalOpen(true);
@@ -44,6 +51,12 @@ const GatewayManagement = () => {
     const handleOpenEdit = (gw) => {
         setEditData(gw);
         setIsModalOpen(true);
+    };
+
+    // Handler untuk Modal WiFi
+    const handleOpenWifiConfig = (gw) => {
+        setWifiTargetGateway(gw);
+        setIsWifiModalOpen(true);
     };
 
     const handleSaveGateway = async (formData) => {
@@ -140,7 +153,7 @@ const GatewayManagement = () => {
             </div>
 
             {/* =========================================
-                TABEL GATEWAYS - FLOATING ROWS
+                TABEL GATEWAYS
                 ========================================= */}
             <div className="registry-table-container neu-outset">
                 
@@ -182,9 +195,28 @@ const GatewayManagement = () => {
                                         </td>
                                         <td className="center-align">
                                             <div className="action-buttons-group">
+                                                
+                                                {/* TOMBOL UPDATE WIFI */}
+                                                <button 
+                                                    className="btn-mini-action" 
+                                                    style={{ color: '#10b981' }} 
+                                                    onClick={() => handleOpenWifiConfig(gw)} 
+                                                    title="Update WiFi"
+                                                >
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                        <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                                                        <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                                                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                                                        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                                                    </svg>
+                                                </button>
+
+                                                {/* TOMBOL EDIT */}
                                                 <button className="btn-mini-action btn-mini-blue" onClick={() => handleOpenEdit(gw)} title="Edit">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                                                 </button>
+
+                                                {/* TOMBOL DELETE */}
                                                 <button className="btn-mini-action btn-mini-red" onClick={() => handleDelete(gw.id)} title="Delete">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                                                 </button>
@@ -204,11 +236,19 @@ const GatewayManagement = () => {
                 </div>
             </div>
 
+            {/* Modal CRUD Gateway (Bawaan) */}
             <GatewayModal 
                 isOpen={isModalOpen} 
                 onClose={() => setIsModalOpen(false)} 
                 onSave={handleSaveGateway}
                 editData={editData}
+            />
+
+            {/* Modal Konfigurasi WiFi Gateway (Baru) */}
+            <GatewayWiFiModal 
+                isOpen={isWifiModalOpen}
+                onClose={() => setIsWifiModalOpen(false)}
+                targetGateway={wifiTargetGateway}
             />
         </div>
     );

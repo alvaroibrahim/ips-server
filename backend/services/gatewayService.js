@@ -1,4 +1,19 @@
 const pool = require('../config/db');
+const mqtt = require('mqtt');
+
+// ============================================================================
+// INISIALISASI MQTT BROKER
+// URL Broker diambil dari .env (Contoh: mqtt://localhost:1883 atau Cloud MQTT)
+// ============================================================================
+const mqttClient = mqtt.connect(process.env.MQTT_BROKER || 'mqtt://localhost');
+
+mqttClient.on('connect', () => {
+    console.log('✅ gatewayService terhubung ke MQTT Broker');
+});
+
+mqttClient.on('error', (err) => {
+    console.error('❌ Error koneksi MQTT:', err);
+});
 
 const gatewayService = {
     getAllGateways: async () => {
@@ -42,7 +57,6 @@ const gatewayService = {
         return result.rows;
     },
 
-    // PERBAIKAN: Kembali ke Insert sederhana karena fitur Archived sudah dimatikan
     createGateway: async (data) => {
         const { name, mac_address, model, room_id } = data;
         const validRoomId = room_id ? room_id : null; 
@@ -58,7 +72,6 @@ const gatewayService = {
             const gwResult = await client.query(gwQuery, [name, mac_address, model, validRoomId]);
             const newGwId = gwResult.rows[0].id;
 
-            // Update tabel rooms hanya jika ada ruangan yang dipilih
             if (validRoomId) {
                 await client.query('UPDATE rooms SET gateway_id = NULL WHERE gateway_id = $1', [newGwId]);
                 await client.query('UPDATE rooms SET gateway_id = $1 WHERE id = $2', [newGwId, validRoomId]);
@@ -105,19 +118,13 @@ const gatewayService = {
         }
     },
 
-    // PERBAIKAN: Hard Delete beserta penghapusan riwayat log sinyalnya
     deleteGateway: async (id) => {
         const client = await pool.connect();
         try {
             await client.query('BEGIN');
             
-            // 1. Putuskan relasi dari tabel rooms
             await client.query('UPDATE rooms SET gateway_id = NULL WHERE gateway_id = $1', [id]);
-            
-            // 2. Hapus riwayat sinyal (agar tidak error Foreign Key)
             await client.query('DELETE FROM rssi_logs WHERE gateway_id = $1', [id]);
-
-            // 3. Hapus permanen gateway-nya
             const result = await client.query('DELETE FROM gateways WHERE id = $1 RETURNING name', [id]);
             
             await client.query('COMMIT');
@@ -128,6 +135,32 @@ const gatewayService = {
         } finally {
             client.release();
         }
+    },
+
+    // ============================================================================
+    // FUNGSI BARU: Mengirim Kredensial WiFi ke Gateway via MQTT
+    // ============================================================================
+    updateGatewayWiFi: async (macAddress, ssid, password) => {
+        return new Promise((resolve, reject) => {
+            if (!mqttClient.connected) {
+                return reject(new Error("Gagal mengirim: Node.js tidak terhubung ke MQTT Broker."));
+            }
+
+            // Topic unik berdasarkan MAC Address agar tidak nyasar ke Gateway lain
+            const topic = `rtls/gateway/${macAddress}/config/wifi`;
+            const payload = JSON.stringify({ ssid, password });
+
+            // QoS 1 memastikan pesan setidaknya sampai 1 kali ke broker
+            mqttClient.publish(topic, payload, { qos: 1, retain: false }, (err) => {
+                if (err) {
+                    console.error(`[MQTT] Gagal publish ke ${topic}:`, err);
+                    reject(err);
+                } else {
+                    console.log(`[MQTT] Berhasil publish WiFi Update ke: ${topic}`);
+                    resolve(true);
+                }
+            });
+        });
     }
 };
 

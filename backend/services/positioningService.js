@@ -1,13 +1,10 @@
 const pool = require("../config/db");
 const alertService = require("./alertService");
 
-// ============================================================================
-// KELAS KALMAN FILTER (LOGIKA MATEMATIKA)
-// ============================================================================
 class KalmanFilter {
-  constructor(R = 0.008, Q = 4) {
-    this.R = R;
+  constructor(Q = 0.01, R = 1) {
     this.Q = Q;
+    this.R = R;
     this.A = 1;
     this.C = 1;
     this.cov = NaN;
@@ -17,11 +14,11 @@ class KalmanFilter {
   filter(measurement) {
     if (isNaN(this.x)) {
       this.x = (1 / this.C) * measurement;
-      this.cov = (1 / this.C) * this.Q * (1 / this.C);
+      this.cov = (1 / this.C) * this.R * (1 / this.C);
     } else {
       const predX = this.A * this.x;
-      const predCov = (this.A * this.cov * this.A) + this.R;
-      const K = predCov * this.C * (1 / ((this.C * predCov * this.C) + this.Q));
+      const predCov = (this.A * this.cov * this.A) + this.Q;
+      const K = predCov * this.C * (1 / ((this.C * predCov * this.C) + this.R));
       this.x = predX + K * (measurement - (this.C * predX));
       this.cov = predCov - (K * this.C * predCov);
     }
@@ -34,34 +31,21 @@ class KalmanFilter {
 // ============================================================================
 const kalmanMemories = new Map();
 const tagSignalState = new Map();
-
-// Memori untuk mengingat di mana Tag saat ini "terkunci"
 const tagActiveRoom = new Map();
 
-// Batas Toleransi Hysteresis (dalam dBm)
-const HYSTERESIS_MARGIN = 5;
+const HYSTERESIS_MARGIN = 3;
+const DWELL_TIMEOUT_MS = 5000; 
 
 const positioningService = {
-  // [PERBAIKAN] Fungsi jarak sekarang menerima parameter kalibrasi A dan n dari database
-  calculateDistance: (rssi, A = -60, n = 2.5) => {
-    if (!rssi || rssi === 0) return 999;
-    return Math.pow(10, (A - rssi) / (10 * n));
-  },
-
-  // ============================================================================
-  // FUNGSI PEMROSESAN SINYAL KALMAN + HYSTERESIS
-  // ============================================================================
-  getSmoothedRssiAndBestRoom: (tagId, gatewayId, rawRssi, roomId, rssiBaseA = -60, pathLossN = 2.5) => {
+  getSmoothedRssiAndBestRoom: (tagId, gatewayId, rawRssi, roomId) => {
     const memoryKey = `${tagId}_${gatewayId}`;
 
     if (!kalmanMemories.has(memoryKey)) {
-      kalmanMemories.set(memoryKey, new KalmanFilter(0.008, 4));
+      // Mengubah inisialisasi awal menggunakan parameter optimal Q = 0.01 dan R = 1
+      kalmanMemories.set(memoryKey, new KalmanFilter(0.01, 1));
     }
     const kf = kalmanMemories.get(memoryKey);
     const smoothedRssi = kf.filter(rawRssi);
-
-    // [PERBAIKAN UTAMA] Eksekusi Log-Normal Shadowing setelah sinyal dihaluskan
-    const estimatedDist = positioningService.calculateDistance(smoothedRssi, rssiBaseA, pathLossN);
 
     if (!tagSignalState.has(tagId)) {
       tagSignalState.set(tagId, new Map());
@@ -70,7 +54,6 @@ const positioningService = {
     
     tagMemory.set(gatewayId, { rssi: smoothedRssi, roomId: roomId, lastUpdated: Date.now() });
 
-    // --- LOGIKA HYSTERESIS ---
     if (!tagActiveRoom.has(tagId)) {
       tagActiveRoom.set(tagId, roomId);
     }
@@ -82,7 +65,7 @@ const positioningService = {
 
     const now = Date.now();
     for (const [gwId, data] of tagMemory.entries()) {
-      if (now - data.lastUpdated > 15000) {
+      if (now - data.lastUpdated > DWELL_TIMEOUT_MS) {
         tagMemory.delete(gwId);
       } else {
         if (data.rssi > strongestRssi) {
@@ -107,17 +90,13 @@ const positioningService = {
       }
     }
 
-    // [PERBAIKAN UTAMA] Mengembalikan nilai jarak meteran ke server.js
+    // Mengembalikan objek tanpa menyertakan estimasi jarak
     return {
       smoothedRssi: Math.round(smoothedRssi),
-      estimatedDistance: parseFloat(estimatedDist.toFixed(2)), // Angka jarak dibulatkan 2 desimal
       bestRoomId: finalBestRoomId
     };
   },
 
-  // ============================================================================
-  // FUNGSI UPDATE DATABASE & SMART ALERTS
-  // ============================================================================
   updateTagState: async (tagId, newRoomId) => {
     const client = await pool.connect();
     try {
@@ -130,12 +109,10 @@ const positioningService = {
 
       if (activeSession.rows.length > 0) {
         const session = activeSession.rows[0];
-
         if (parseInt(session.room_id) === parseInt(newRoomId)) {
           await client.query('COMMIT');
           return newRoomId;
         }
-
         await client.query(
           "UPDATE tag_room_history SET exited_at = NOW() WHERE id = $1",
           [session.id]

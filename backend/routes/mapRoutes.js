@@ -53,8 +53,11 @@ router.post('/upload', upload.single('mapImage'), (req, res) => {
         
         // Buat URL yang bisa diakses oleh frontend
         const baseUrl = process.env.BASE_URL || `http://${req.headers.host}`;
-        res.json({ success: true, imageUrl: `${baseUrl}/uploads/${mapFile}` });
         
+        // Ambil nama file langsung dari req.file hasil olahan Multer
+        const imageUrl = `${baseUrl}/uploads/${req.file.filename}`;
+        
+        // Kirimkan SATU respons JSON yang lengkap
         res.json({ 
             success: true, 
             message: 'Peta berhasil diunggah dan diperbarui!', 
